@@ -82,8 +82,11 @@ exports.handler = async (event) => {
 
       // Resolve price ID from env if placeholder used
       let priceId = rawPriceId;
-      if (rawPriceId === '__STRIPE_PRICE_MONTHLY__') priceId = process.env.STRIPE_PRICE_MONTHLY;
-      if (rawPriceId === '__STRIPE_PRICE_YEARLY__')  priceId = process.env.STRIPE_PRICE_YEARLY;
+      // Live price IDs (not secret). Env vars override if set.
+      const PRICE_MONTHLY = process.env.STRIPE_PRICE_MONTHLY || 'price_1TSjCfERGfPaXlZGAOh8uzuH'; // €9.99 / month
+      const PRICE_YEARLY  = process.env.STRIPE_PRICE_YEARLY  || 'price_1TSjDXERGfPaXlZG5kZb8nUE'; // €89.99 / year
+      if (rawPriceId === '__STRIPE_PRICE_MONTHLY__') priceId = PRICE_MONTHLY;
+      if (rawPriceId === '__STRIPE_PRICE_YEARLY__')  priceId = PRICE_YEARLY;
 
       if (!priceId || !email) {
         return { statusCode: 400, headers: CORS,
@@ -100,6 +103,7 @@ exports.handler = async (event) => {
           'payment_method_types[]': 'card',
           'mode': 'subscription',
           'customer_email': email,
+          'locale': 'auto',
           'line_items[0][price]': priceId,
           'line_items[0][quantity]': '1',
           'success_url': successUrl || 'https://dividendiq.org?upgraded=true',
