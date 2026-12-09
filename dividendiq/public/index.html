@@ -3268,13 +3268,13 @@ async function startCheckout(plan) {
     document.getElementById('app-shell').classList.remove('visible');
     document.getElementById('auth-screen').style.display = 'flex';
     switchAuthTab('register', document.querySelector('.auth-tab:last-child'));
-    alert('Bitte erstelle zuerst ein kostenloses Konto um Pro zu kaufen.');
+    alert('Please create a free account first to upgrade to Pro.');
     return;
   }
 
   const btnId = plan === 'monthly' ? 'btn-monthly' : 'btn-yearly';
   const btn = document.getElementById(btnId);
-  if(btn) { btn.textContent = 'Wird geladen…'; }
+  if(btn) { btn.textContent = 'Loading…'; }
 
   try {
     const res = await fetch('/.netlify/functions/stripe-webhook', {
@@ -3295,12 +3295,12 @@ async function startCheckout(plan) {
     if (data.url) {
       window.location.href = data.url;
     } else {
-      alert('Fehler beim Checkout: ' + (data.error || 'Unbekannt'));
-      if(btn) btn.textContent = plan === 'monthly' ? 'Monatlich wählen' : 'Jährlich wählen';
+      alert('Checkout error: ' + (data.error || 'Unknown'));
+      if(btn) btn.textContent = plan === 'monthly' ? 'Choose Monthly' : 'Choose Yearly';
     }
   } catch(e) {
-    alert('Netzwerkfehler: ' + e.message);
-    if(btn) btn.textContent = plan === 'monthly' ? 'Monatlich wählen' : 'Jährlich wählen';
+    alert('Network error: ' + e.message);
+    if(btn) btn.textContent = plan === 'monthly' ? 'Choose Monthly' : 'Choose Yearly';
   }
 }
 
